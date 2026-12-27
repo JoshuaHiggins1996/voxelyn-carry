@@ -1,0 +1,11 @@
+{
+  "config.carry.section.pickup": "Picking up",
+  "config.carry.section.weight": "Weight",
+  "config.carry.section.carrying": "While carrying",
+  "config.carry.section.stacking": "Stacking mobs",
+  "config.carry.section.lists": "Allow and deny lists",
+  "config.carry.section.placement": "Putting down",
+  "config.carry.facePlayer": "Front faces you",
+  "config.carry.rotateEntitiesSideways": "Carry mobs sideways",
+  "config.carry.renderArms": "Arms hold the load"
+}

@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "id": "carry",
+  "version": "${version}",
+  "name": "Voxelyn Carry",
+  "description": "Sneak and right-click with empty hands to pick up a chest, furnace, spawner or small animal, carry it in your arms and put it down somewhere else with everything still inside. A modified version of Carry On by Tschipp and Purplicious_Cow, rebuilt on the Voxelyn API.",
+  "authors": ["Voxelyn", "Based on Carry On by Tschipp and Purplicious_Cow"],
+  "license": "LGPL-3.0-only",
+  "side": "both",
+  "entrypoints": {
+    "main": "net.voxelyn.carry.CarryMod",
+    "client": "net.voxelyn.carry.client.CarryClient",
+    "gametest": "net.voxelyn.carry.CarryGameTests"
+  },
+  "depends": { "voxelyn": ">=0.1.0", "minecraft": "26.4.1" }
+}

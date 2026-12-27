@@ -1,0 +1,61 @@
+# Screenshots of carrying a chest and a pig, for a Voxelyn dev client's world check:
+#   cd <voxelyn>; gradlew :loader:runClient -PextraMods=<this repo>/build/libs/voxelyn-carry-0.1.0.jar -PworldCheck=<this file> -Pinspector=false
+# They land in <voxelyn>/run/client/screenshots.
+world carrycheck flat
+sleep 4
+cmd gamemode survival Dev
+cmd time set noon
+cmd weather clear
+cmd kill @e[type=!player]
+cmd tp Dev 0.5 -60 0.5 0 15
+cmd setblock 0 -60 2 minecraft:chest[facing=north]{Items:[{Slot:3b,id:"minecraft:diamond",count:7}]}
+cmd setblock 3 -60 3 minecraft:furnace[facing=north]
+sleep 2
+shot 01-before
+sneak on
+sleep 0.5
+useblock 0 -60 2
+sleep 1
+sneak off
+sleep 1
+shot 02-chest-first-person
+camera front
+sleep 1
+shot 03-chest-third-person-front
+camera back
+sleep 1
+shot 04-chest-third-person-back
+cmd tp Dev 0.5 -60 0.5 -60 15
+sleep 1
+camera front
+sleep 1
+shot 05-chest-third-person-side
+camera first
+cmd tp Dev 0.5 -60 0.5 0 15
+sleep 1
+useblock 1 -61 2
+sleep 1
+shot 06-chest-put-down
+cmd execute if items block 1 -60 2 container.3 minecraft:diamond[count=7] run say CARRY_CLIENT_CHEST_KEPT_CONTENTS
+cmd summon minecraft:pig 0.5 -60 2.5 {NoAI:1b}
+sleep 1
+sneak on
+sleep 0.5
+useentity
+sleep 1
+sneak off
+sleep 1
+shot 07-pig-first-person
+camera front
+sleep 1
+shot 08-pig-third-person-front
+camera back
+sleep 1
+shot 09-pig-third-person-back
+camera first
+useblock -1 -61 2
+sleep 1
+shot 10-pig-put-down
+cmd execute if entity @e[type=pig] run say CARRY_CLIENT_PIG_BACK
+sleep 1
+quit
