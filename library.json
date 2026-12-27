@@ -1,0 +1,26 @@
+{
+  "slug": "carry",
+  "modId": "carry",
+  "name": "Voxelyn Carry",
+  "side": "both",
+  "categories": [
+    "utility",
+    "storage"
+  ],
+  "licence": {
+    "id": "LGPL-3.0-or-later"
+  },
+  "summary": "Sneak and right-click with empty hands to pick up a chest, furnace, spawner or small animal, carry it and put it down with everything still inside.",
+  "description": "Sneak and right-click with empty hands to pick up a chest, furnace, spawner or small animal, carry it in your arms and put it down somewhere else with everything still inside.\n\nNeeded on the server and on every player's PC.\n\nThis is a modified version of Carry On for the Voxelyn mod loader. It is a separate mod, not made or supported by the Carry On authors.",
+  "credits": [
+    {
+      "name": "Carry On",
+      "author": "Tschipp and Purplicious_Cow",
+      "url": "https://github.com/Tschipp/CarryOn",
+      "licence": "LGPL-3.0-or-later",
+      "note": "Adapted for the Voxelyn mod loader."
+    }
+  ],
+  "sourceUrl": "https://github.com/JoshuaHiggins1996/voxelyn-carry",
+  "issuesUrl": "https://github.com/JoshuaHiggins1996/voxelyn-carry/issues"
+}
