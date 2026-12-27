@@ -22,12 +22,14 @@ of every released jar is this repository.
 - **Put down:** right-click where it should go. A mob can also be put on top of another mob.
 - While you carry something you walk slower (heavier loads, such as full chests and big animals, slow you more),
   your hands stay empty, your hotbar slot stays where it was and you can't open containers, break blocks or attack.
-- If you die, what you carry is put down where you fell (unless the keepInventory game rule is on). It stays with
-  you when you log out and through server restarts.
+- If you die, what you carry is put down where you fell, or at the nearest place you may build if that spot is
+  protected; with no such place within 15 blocks a block drops as an item with its contents (unless the keepInventory
+  game rule is on). It stays with you when you log out and through server restarts.
 
 By default: only blocks that hold data (chests, barrels, furnaces, spawners, signs...) can be carried, hostile mobs
 only in creative mode, and nothing bigger than 1.5 blocks wide or 2.5 tall. Beds, doors, portals and a few other
-blocks are on the deny list.
+blocks are on the deny list. Command, structure and jigsaw blocks, and command block and spawner minecarts, can only
+be picked up by operators in creative mode, the players the game itself lets break and place them.
 
 ## Permissions
 

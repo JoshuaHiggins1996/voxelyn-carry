@@ -237,7 +237,7 @@ public final class Placement {
 
     /**
      * Puts whatever the player carries down near them without a click: when they die, are hurt, or an admin says so.
-     * A block with no room anywhere near drops as an item with its contents inside.
+     * A block with no room anywhere near that the player may build in drops as an item with its contents inside.
      */
     public static void placeCarried(ServerPlayer player) {
         CarryData carry = Carrying.get(player);
@@ -323,7 +323,8 @@ public final class Placement {
             BlockPlaceContext context = new BlockPlaceContext(player, InteractionHand.MAIN_HAND, ItemStack.EMPTY,
                     BlockHitResult.miss(Vec3.atCenterOf(candidate), Direction.DOWN, candidate));
             if (!level.isOutsideBuildHeight(candidate) && state.canSurvive(level, candidate) && canReplace(level, candidate, context)
-                    && level.isUnobstructed(state, candidate, CollisionContext.of(player))) {
+                    && level.isUnobstructed(state, candidate, CollisionContext.of(player))
+                    && net.voxelyn.api.world.Protection.mayPlace(player, level, candidate)) {
                 return candidate;
             }
         }

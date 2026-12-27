@@ -14,7 +14,7 @@ $VoxelynDir = (Resolve-Path $VoxelynDir).Path
 . "$VoxelynDir\tests\integration\lib.ps1"
 $script:Work = Join-Path $PSScriptRoot "work"   # test servers live in this repo, not in the loader's
 
-$jar = (Get-ChildItem "$PSScriptRoot\..\build\libs\voxelyn-carry-*.jar" | Where-Object { $_.Name -notmatch 'sources|gametest' } | Select-Object -First 1).FullName
+$jar = (Get-ChildItem "$PSScriptRoot\..\build\libs\voxelyn-carry-*.jar" | Where-Object { $_.Name -notmatch 'sources|gametest' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 $bots = "$VoxelynDir\testmods\gameplay\build\libs\gameplay-0.1.0.jar"
 foreach ($j in $jar, $bots) { if (-not $j -or -not (Test-Path $j)) { throw "a jar is missing ($j): see the top of this file" } }
 

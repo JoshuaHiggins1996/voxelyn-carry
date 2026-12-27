@@ -43,6 +43,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -120,6 +121,10 @@ public final class Pickup {
         if (!net.voxelyn.api.world.Protection.mayBreak(player, level, pos)) {
             return false;
         }
+        // Command, structure and jigsaw blocks: only players the game lets break and place them.
+        if (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks()) {
+            return false;
+        }
         if (!CarryMod.PICKUP_BLOCK.allows(player)
                 || !PermissionChecks.allows(player, permissionFor("block", BuiltInRegistries.BLOCK.getKey(state.getBlock())), PermissionDefault.EVERYONE)) {
             return false;
@@ -173,6 +178,10 @@ public final class Pickup {
         }
         // Carrying other players isn't part of this mod.
         if (entity instanceof Player || entity.isRemoved() || entity.getInvulnerableTime() != 0) {
+            return false;
+        }
+        // Command block and spawner minecarts: the game lets only operators bring these into the world with their data.
+        if (entity.getType().onlyOpCanSetNbt() && !player.canUseGameMasterBlocks()) {
             return false;
         }
         if (entity instanceof TamableAnimal tame) {

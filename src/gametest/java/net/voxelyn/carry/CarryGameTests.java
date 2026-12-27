@@ -5,6 +5,7 @@
 package net.voxelyn.carry;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.LevelBasedPermissionSet;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.core.component.DataComponentMap;
@@ -21,7 +23,9 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.pig.Pig;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.vehicle.minecart.MinecartCommandBlock;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
@@ -31,9 +35,12 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.voxelyn.api.event.EventBus;
+import net.voxelyn.api.event.EventResult;
 import net.voxelyn.api.gametest.GameTestInitializer;
 import net.voxelyn.api.gametest.GameTestOptions;
 import net.voxelyn.api.gametest.GameTests;
+import net.voxelyn.api.world.Protection;
 
 /**
  * Server-side tests of picking up and putting down, run through the same clicks a real player makes
@@ -189,6 +196,71 @@ public final class CarryGameTests implements GameTestInitializer {
             done(helper, player);
         });
 
+        // What the game keeps for operators stays put for everyone else, creative mode or not.
+        tests.test("operator_blocks_stay", ROOM, helper -> {
+            ServerPlayer player = player(helper, true);
+            player.setGameMode(GameType.CREATIVE);
+            helper.assertTrue(!player.canUseGameMasterBlocks(), "the test needs a player who is not an operator");
+            for (Block block : List.of(Blocks.COMMAND_BLOCK, Blocks.STRUCTURE_BLOCK, Blocks.JIGSAW)) {
+                helper.setBlock(CHEST, block);
+                use(helper, player, CHEST, Direction.UP);
+                helper.assertBlockPresent(block, CHEST);
+                helper.assertTrue(!Carrying.get(player).isCarrying(), "a creative player who is not an operator must not carry a " + block);
+            }
+            helper.setBlock(CHEST, Blocks.AIR);
+            MinecartCommandBlock cart = helper.spawn(EntityTypes.COMMAND_BLOCK_MINECART, CHEST);
+            player.interactOn(cart, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            helper.assertTrue(cart.isAlive() && !Carrying.get(player).isCarrying(), "nor a command block minecart");
+            cart.discard();
+
+            // An operator in creative mode still can.
+            var players = helper.getLevel().getServer().getPlayerList();
+            players.op(player.nameAndId(), Optional.of(LevelBasedPermissionSet.GAMEMASTER), Optional.empty());
+            helper.assertTrue(player.canUseGameMasterBlocks(), "the player should be an operator now");
+            helper.setBlock(CHEST, Blocks.COMMAND_BLOCK);
+            use(helper, player, CHEST, Direction.UP);
+            helper.assertTrue(Carrying.get(player).isCarrying(CarryData.Type.BLOCK), "an operator should be able to carry a command block");
+            players.deop(player.nameAndId());
+            Carrying.clear(player);
+            done(helper, player);
+        });
+
+        // Dying in someone's claim puts the load down outside it, or drops it as an item when there is no such place.
+        tests.test("death_respects_protection", ROOM, helper -> {
+            BlockPos outside = new BlockPos(5, 1, 5);
+            for (boolean allProtected : new boolean[] {false, true}) {
+                ServerPlayer player = player(helper, true);
+                events().listen(Protection.Query.class, q -> {
+                    if (q.player() == player && q.action() == Protection.Action.PLACE && (allProtected || !q.pos().equals(helper.absolutePos(outside)))) {
+                        q.setResult(EventResult.DENY);
+                    }
+                });
+                fillChest(helper, CHEST);
+                use(helper, player, CHEST, Direction.UP);
+                helper.assertTrue(Carrying.get(player).isCarrying(), "the player should carry the chest before dying");
+                player.setHealth(0);
+                player.die(player.damageSources().genericKill());
+                helper.assertTrue(!Carrying.get(player).isCarrying(), "a dead player carries nothing");
+                if (allProtected) {
+                    helper.assertBlockPresent(Blocks.AIR, STAND);
+                    List<ItemEntity> drops = helper.getEntities(EntityTypes.ITEM);
+                    helper.assertTrue(drops.size() == 1 && drops.get(0).getItem().is(Items.CHEST), "the chest should drop as one item, found " + drops);
+                    var inside = drops.get(0).getItem().get(DataComponents.CONTAINER);
+                    helper.assertTrue(inside != null && inside.nonEmptyItemCopyStream().anyMatch(s -> s.is(Items.DIAMOND) && s.getCount() == 7),
+                            "the dropped chest should keep its contents: " + inside);
+                    drops.forEach(ItemEntity::discard);
+                } else {
+                    BlockPos dropped = findChest(helper);
+                    helper.assertTrue(dropped.equals(outside), "the chest should land where the player may build, landed at " + dropped);
+                    helper.assertContainerContains(dropped, Items.DIAMOND);
+                    helper.getBlockEntity(dropped, ChestBlockEntity.class).clearContent();
+                    helper.setBlock(dropped, Blocks.AIR);
+                }
+                helper.getLevel().getServer().getPlayerList().remove(player);
+            }
+            helper.succeed();
+        });
+
         // A player made to stop carrying by an admin: the load goes down where they stand.
         tests.test("place_carried_finds_room", ROOM, helper -> {
             ServerPlayer player = player(helper, true);
@@ -252,6 +324,16 @@ public final class CarryGameTests implements GameTestInitializer {
             helper.assertTrue("carry.entity.some_mod.big_pig".equals(Pickup.permissionFor("entity", Identifier.parse("some_mod:big/pig"))), "permission ids keep to a-z 0-9 _ -");
             helper.succeed();
         });
+    }
+
+    /** The shared event bus. Game tests get no mod context, so it is fetched from the running loader. */
+    private static EventBus events() {
+        try {
+            Class<?> runtime = Class.forName("net.voxelyn.loader.runtime.ModRuntime");
+            return (EventBus) runtime.getMethod("events").invoke(runtime.getMethod("get").invoke(null));
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the loader's event bus moved", e);
+        }
     }
 
     private static ServerPlayer player(GameTestHelper helper, boolean sneaking) {
