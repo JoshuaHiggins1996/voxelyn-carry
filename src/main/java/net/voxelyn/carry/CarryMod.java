@@ -148,8 +148,9 @@ public final class CarryMod implements ModInitializer {
         ServerPlayer player = e.player();
         CarryData carry = Carrying.get(player);
         if (!carry.isCarrying()) {
-            // Another mod said the block must not react to this click: leave it where it is.
-            if (e.hand() != InteractionHand.MAIN_HAND || e.blockResult() == EventResult.DENY) {
+            // Another mod said the block must not react to this click (DENY), or that the block needs it for itself
+            // (ALLOW, e.g. the label frame on Voxelyn Homely's tubs): leave it where it is.
+            if (e.hand() != InteractionHand.MAIN_HAND || e.blockResult() != EventResult.DEFAULT) {
                 return;
             }
             if (Pickup.tryPickUpBlock(player, e.hit().getBlockPos(), e.level())) {

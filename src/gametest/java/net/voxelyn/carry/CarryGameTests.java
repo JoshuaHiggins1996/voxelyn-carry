@@ -37,6 +37,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.voxelyn.api.event.EventBus;
 import net.voxelyn.api.event.EventResult;
+import net.voxelyn.api.event.InteractEvents;
 import net.voxelyn.api.gametest.GameTestInitializer;
 import net.voxelyn.api.gametest.GameTestOptions;
 import net.voxelyn.api.gametest.GameTests;
@@ -139,6 +140,27 @@ public final class CarryGameTests implements GameTestInitializer {
             use(helper, player, bed, Direction.UP);
             helper.assertBlockPresent(RED_BED, bed);
             helper.assertTrue(!Carrying.get(player).isCarrying(), "neither stone nor a bed should be carried");
+            done(helper, player);
+        });
+
+        // A block that wants the click for itself (Homely's tub labels say so with ALLOW) is not picked up; the same
+        // block is, once the click is an ordinary one.
+        tests.test("blocks_can_keep_the_click", ROOM, helper -> {
+            ServerPlayer player = player(helper, true);
+            fillChest(helper, CHEST);
+            BlockPos chest = helper.absolutePos(CHEST);
+            boolean[] keep = {true};
+            events().listen(InteractEvents.UseBlock.class, e -> {
+                if (keep[0] && e.player() == player && e.hit().getBlockPos().equals(chest)) e.setBlockResult(EventResult.ALLOW);
+            });
+            use(helper, player, CHEST, Direction.UP);
+            helper.assertBlockPresent(Blocks.CHEST, CHEST);
+            helper.assertTrue(!Carrying.get(player).isCarrying(), "a block that keeps the click must stay put");
+            keep[0] = false;
+            player.closeContainer();
+            player.tickCount++;
+            use(helper, player, CHEST, Direction.UP);
+            helper.assertBlockPresent(Blocks.AIR, CHEST);
             done(helper, player);
         });
 
