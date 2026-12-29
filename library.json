@@ -22,5 +22,19 @@
     }
   ],
   "sourceUrl": "https://github.com/JoshuaHiggins1996/voxelyn-carry",
-  "issuesUrl": "https://github.com/JoshuaHiggins1996/voxelyn-carry/issues"
+  "issuesUrl": "https://github.com/JoshuaHiggins1996/voxelyn-carry/issues",
+  "screenshots": [
+    {
+      "file": "screenshots/library/1.jpg",
+      "caption": "Carry a chest with everything still inside"
+    },
+    {
+      "file": "screenshots/library/2.jpg",
+      "caption": "Small animals can be carried too"
+    },
+    {
+      "file": "screenshots/library/3.jpg",
+      "caption": "Take it wherever you like"
+    }
+  ]
 }
