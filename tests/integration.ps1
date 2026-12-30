@@ -62,9 +62,25 @@ $log = Invoke-TestServer $d (@("difficulty peaceful", "gamerule spawn_mobs false
     # Protection: a mod that cancels the click (the test mod's claim on chunk 0,0) keeps its blocks.
     "setblock 5 -60 5 $chest", "tp Alex 4.5 -60 5.5", "sleep:1", "gp use Alex 5 -60 5", "execute if block 5 -60 5 minecraft:chest run say CARRY_CLAIM_RESPECTED",
     "carry info Alex",
+    # Why something can't be picked up, and reaching as far as the player can click.
+    "gp bot 110 -60 6 Kim", "gp sneak Kim on", "sleep:3", "setblock 114 -60 6 $chest", "gp click Kim 114 -60 6",
+    "execute if block 114 -60 6 minecraft:air run say CARRY_FAR_PICKED_UP", "carry clear Kim", "sleep:1",
+    "setblock 111 -60 6 $chest", "item replace entity Kim weapon.offhand with minecraft:shield", "gp click Kim 111 -60 6",
+    "execute if block 111 -60 6 minecraft:chest run say CARRY_OFF_HAND_LEAVES_IT", "clear Kim",
+    "gamemode adventure Kim", "gp click Kim 111 -60 6", "gamemode survival Kim",
+    "setblock 111 -60 6 minecraft:air", "say CARRY_LEVER", "setblock 111 -60 6 minecraft:lever[face=floor]", "gp click Kim 111 -60 6",
+    "execute if block 111 -60 6 minecraft:lever[powered=true] run say CARRY_LEVER_WORKS", "say CARRY_LEVER_DONE", "setblock 111 -60 6 minecraft:air",
+    "difficulty easy", "summon minecraft:husk 111.5 -60 6.5 {NoAI:1b}", "sleep:1", "gp interact Kim", "sleep:1", "kill @e[type=husk]", "difficulty peaceful",
+    # A double chest moves one half at a time: each half keeps its own things, and they join up again.
+    "tp Kim 110.5 -60 6.5 -90 0", "sleep:1",
+    'setblock 111 -60 6 minecraft:chest[facing=west,type=right]{Items:[{Slot:3b,id:"minecraft:diamond",count:7}]}',
+    'setblock 111 -60 7 minecraft:chest[facing=west,type=left]{Items:[{Slot:4b,id:"minecraft:emerald",count:5}]}', "gp click Kim 111 -60 6",
+    "execute if block 111 -60 6 minecraft:air if block 111 -60 7 minecraft:chest[type=single] if items block 111 -60 7 container.4 minecraft:emerald[count=5] unless entity @e[type=item] run say CARRY_HALF_TAKEN",
+    "gp sneak Kim off", "sleep:1", "gp use Kim 111 -61 6",
+    "execute if block 111 -60 6 minecraft:chest[type=right] if block 111 -60 7 minecraft:chest[type=left] if items block 111 -60 6 container.3 minecraft:diamond[count=7] if items block 111 -60 7 container.4 minecraft:emerald[count=5] run say CARRY_HALVES_JOINED",
     # /carry place and /carry clear.
     "tp Alex 100.5 -60 2.5", "sleep:1", "setblock 101 -60 2 $chest", "gp use Alex 101 -60 2", "carry place Alex") + (& $around "CARRY_ADMIN_PLACE") + $clearAround + @(
-    "setblock 101 -60 2 $chest", "sleep:1", "gp use Alex 101 -60 2", "carry clear Alex", "carry info Alex")) -Port 25631
+    "setblock 101 -60 2 $chest", "sleep:1", "gp use Alex 101 -60 2", "carry clear Alex", "carry info Alex")) -Port 25631 -Jvm @("-Dcarry.logReplies=true")
 
 Assert-Log $T $log "\[Server\] CARRY_PLAIN_CLICK_LEAVES_IT$" "a click without sneaking doesn't pick up"
 Assert-Log $T $log "\[Server\] CARRY_FULL_HANDS_LEAVE_IT$" "a player holding an item doesn't pick up"
@@ -83,6 +99,14 @@ Assert-Log $T $log "Alex carries a minecraft:pig" "/carry info shows the pig"
 Assert-Log $T $log "\[Server\] CARRY_PIG_PUT_DOWN$" "the pig is put down with its name"
 Assert-Log $T $log "\[Server\] CARRY_PLAIN_BLOCK_STAYS$" "blocks without a block entity stay by default"
 Assert-Log $T $log "\[Server\] CARRY_DENIED_BLOCK_STAYS$" "blocks on the deny list stay"
+Assert-Log $T $log "\[Server\] CARRY_FAR_PICKED_UP$" "a chest 4 blocks away is picked up"
+Assert-Log $T $log "\[Server\] CARRY_OFF_HAND_LEAVES_IT$" "a shield in the off hand stops it"
+Assert-Log $T $log "\[Server\] CARRY_HALF_TAKEN$" "one half of a double chest is taken; the other stays, with its things"
+Assert-Log $T $log "\[Server\] CARRY_HALVES_JOINED$" "put back beside it, the two are a double chest again with everything inside"
+foreach ($why in "off_hand", "adventure", "hostile") { Assert-Log $T $log "to Kim: carry\.refused\.$why$" "and the player is told why: $why" }
+foreach ($why in "plain_block", "this_block", "not_allowed") { Assert-Log $T $log "to (Alex|Sam): carry\.refused\.$why$" "and the player is told why: $why" }
+$text = $log -join "`n"
+Assert-True $T ($text -match "CARRY_LEVER_WORKS" -and ([regex]::Match($text, "(?s)CARRY_LEVER\b.*?CARRY_LEVER_DONE").Value -notmatch "carry\.refused")) "a lever still works while sneaking, with no message"
 Assert-Log $T $log "\[Server\] CARRY_PERMISSION_DENIED$" "without carry.pickup.block nothing is picked up"
 Assert-Log $T $log "\[Server\] CARRY_BLOCK_PERMISSION_DENIED$" "carry.block.minecraft.chest denies just chests"
 Assert-Log $T $log "\[Server\] CARRY_OTHER_BLOCKS_STILL_ALLOWED$" "other blocks can still be carried"

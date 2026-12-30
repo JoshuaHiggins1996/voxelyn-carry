@@ -18,7 +18,8 @@ of every released jar is this repository.
 
 ## Playing
 
-- **Pick up:** sneak and right-click a block or a mob with both hands empty.
+- **Pick up:** sneak and right-click a block or a mob with both hands empty (the off hand
+  too). If it can't be picked up, a message above your hotbar says why.
 - **Put down:** right-click where it should go. A mob can also be put on top of another mob.
 - While you carry something you walk slower (heavier loads, such as full chests and big animals, slow you more),
   your hands stay empty, your hotbar slot stays where it was and you can't open containers, break blocks or attack.

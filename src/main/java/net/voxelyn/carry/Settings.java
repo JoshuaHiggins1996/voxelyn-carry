@@ -34,7 +34,7 @@ public final class Settings {
     public static final ConfigSpec SERVER;
     public static final ConfigSpec CLIENT;
 
-    public static final ConfigSpec.DoubleValue MAX_DISTANCE;
+    public static final ConfigSpec.DoubleValue REACH_LIMIT;
     public static final ConfigSpec.BooleanValue SCALE_DISTANCE;
     public static final ConfigSpec.BooleanValue PICKUP_ALL_BLOCKS;
     public static final ConfigSpec.BooleanValue PICKUP_UNBREAKABLE_BLOCKS;
@@ -79,8 +79,8 @@ public final class Settings {
     static {
         var b = new ConfigSpec.Builder();
         b.push("pickup");
-        MAX_DISTANCE = b.comment("How far away, in blocks, a block or mob can be picked up from.")
-                .defineInRange("maxDistance", 2.5, 0.0, 64.0);
+        REACH_LIMIT = b.comment("How far away, in blocks, a block or mob can be picked up from. 0 is as far as the player can click.")
+                .defineInRange("reachLimit", 0.0, 0.0, 64.0);
         SCALE_DISTANCE = b.comment("The pick-up distance grows and shrinks with the player's reach.")
                 .define("scaleDistance", true);
         PICKUP_ALL_BLOCKS = b.comment("Any block can be picked up, not only blocks that hold data (chests, furnaces, spawners). The lists still apply.")

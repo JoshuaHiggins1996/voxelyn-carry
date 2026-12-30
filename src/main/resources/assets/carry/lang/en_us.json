@@ -7,5 +7,17 @@
   "config.carry.section.placement": "Putting down",
   "config.carry.facePlayer": "Front faces you",
   "config.carry.rotateEntitiesSideways": "Carry mobs sideways",
-  "config.carry.renderArms": "Arms hold the load"
+  "config.carry.renderArms": "Arms hold the load",
+  "carry.refused.adventure": "You can't pick things up in Adventure mode",
+  "carry.refused.too_far": "Too far away to pick up: move closer",
+  "carry.refused.off_hand": "Empty your off hand to pick this up",
+  "carry.refused.protected": "This area is protected",
+  "carry.refused.this_block": "This block can't be picked up",
+  "carry.refused.plain_block": "Only blocks that hold something, like chests and furnaces, can be picked up",
+  "carry.refused.not_allowed": "You aren't allowed to pick this up",
+  "carry.refused.locked": "It's locked",
+  "carry.refused.this_one": "This can't be picked up",
+  "carry.refused.not_yours": "This pet isn't yours",
+  "carry.refused.hostile": "Hostile mobs can't be picked up",
+  "carry.refused.too_big": "It's too big to pick up"
 }
